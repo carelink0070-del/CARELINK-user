@@ -1,3 +1,4 @@
+
 name: CareLink Android APK
 
 on:
@@ -14,6 +15,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Extract Project
+        run: |
+          unzip -q carelink.zip -d project
+          find project -name gradlew -type f
+
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
@@ -23,20 +29,9 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Prepare Android Debug Keystore
-        run: |
-          keytool -genkeypair -v \
-            -keystore debug.keystore \
-            -storepass android \
-            -alias androiddebugkey \
-            -keypass android \
-            -keyalg RSA \
-            -keysize 2048 \
-            -validity 10000 \
-            -dname "CN=Android Debug,O=Android,C=US"
-
       - name: Build APK
         run: |
+          cd project
           chmod +x gradlew
           ./gradlew --no-daemon :app:assembleDebug
 
@@ -44,6 +39,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: CareLink-Android-APK
-          path: app/build/outputs/apk/debug/*.apk
+          path: project/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           
